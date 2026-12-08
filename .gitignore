@@ -11,3 +11,7 @@ dist/
 node_modules/
 .next/
 out/
+
+# web build artefacts
+next-env.d.ts
+*.tsbuildinfo

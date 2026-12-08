@@ -95,6 +95,7 @@ def create_app(deps: Deps) -> FastAPI:
         allow_origins=[ALLOWED_ORIGIN],
         allow_methods=["GET", "POST"],
         allow_headers=["Content-Type"],
+        expose_headers=["Retry-After"],  # the UI shows a countdown on 429
     )
 
     @app.middleware("http")  # added last = outermost, so CORS preflights get the headers too

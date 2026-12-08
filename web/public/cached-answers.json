@@ -1,0 +1,57 @@
+{
+  "fixture": true,
+  "note": "Demo data about made-up companies (ACME, BOLT, CRUX) from eval/fixture. Replaced by scripts/export_cached_answers.py output when the real index exists.",
+  "index_version": "fixture",
+  "answers": [
+    {
+      "question": "How did Acme Rockets' total revenue change from 2023 to 2024?",
+      "tickers": ["ACME"],
+      "years": [2023, 2024],
+      "status": "answered",
+      "answer": "Total revenue rose from $410 million in fiscal 2023 [1] to $520 million in fiscal 2024, up 27% [2].",
+      "citations": [
+        {"n": 1, "ticker": "ACME", "year": 2023, "item": "7", "url": "https://example.com/acme-2023.htm", "quote": "Total revenue was $410 million, up 12% from the prior year. Launch services made up most of revenue. Operating loss narrowed to $35 million."},
+        {"n": 2, "ticker": "ACME", "year": 2024, "item": "7", "url": "https://example.com/acme-2024.htm", "quote": "Total revenue was $520 million, up 27% from the prior year. Satellite bus sales grew fast. The company reached its first operating profit of $8 million."}
+      ]
+    },
+    {
+      "question": "Compare the 2024 cash of Acme Rockets and Bolt Grid Storage.",
+      "tickers": ["ACME", "BOLT"],
+      "years": [2024],
+      "status": "answered",
+      "answer": "At the end of fiscal 2024 Acme Rockets held $180 million in cash [1], and Bolt Grid Storage held $750 million [2].",
+      "citations": [
+        {"n": 1, "ticker": "ACME", "year": 2024, "item": "8", "url": "https://example.com/acme-2024.htm", "quote": "The consolidated balance sheet shows cash of $180 million. Long-term debt was $140 million at year end."},
+        {"n": 2, "ticker": "BOLT", "year": 2024, "item": "8", "url": "https://example.com/bolt-2024.htm", "quote": "The consolidated balance sheet shows cash of $750 million. Inventory fell to $280 million."}
+      ]
+    },
+    {
+      "question": "Which customer is Crux Foods' largest customer?",
+      "tickers": ["CRUX"],
+      "years": [2024],
+      "status": "answered",
+      "answer": "MegaMart is the largest customer, at 23% of sales in fiscal 2024 [1].",
+      "citations": [
+        {"n": 1, "ticker": "CRUX", "year": 2024, "item": "1", "url": "https://example.com/crux-2024.htm", "quote": "Crux Foods makes frozen meals and snacks sold in grocery stores. The brand portfolio has eleven brands after two acquisitions. MegaMart is the largest customer at 23% of sales."}
+      ]
+    },
+    {
+      "question": "What risk do weight loss drugs pose to Crux Foods?",
+      "tickers": ["CRUX"],
+      "years": [2024],
+      "status": "answered",
+      "answer": "Crux Foods says weight loss drugs may reduce demand for its snacks [1].",
+      "citations": [
+        {"n": 1, "ticker": "CRUX", "year": 2024, "item": "1A", "url": "https://example.com/crux-2024.htm", "quote": "A product recall could hurt sales and trust. Weight loss drugs may reduce snack demand. Retailers may push their own store brands."}
+      ]
+    },
+    {
+      "question": "Who is the CEO of Bolt Grid Storage?",
+      "tickers": ["BOLT"],
+      "years": [2024],
+      "status": "not_found",
+      "answer": "Not found in the indexed filings.",
+      "citations": []
+    }
+  ]
+}

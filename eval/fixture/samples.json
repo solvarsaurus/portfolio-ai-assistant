@@ -1,0 +1,7 @@
+[
+  {"question": "How did Acme Rockets' total revenue change from 2023 to 2024?", "tickers": ["ACME"], "years": [2023, 2024]},
+  {"question": "Compare the 2024 cash of Acme Rockets and Bolt Grid Storage.", "tickers": ["ACME", "BOLT"], "years": [2024]},
+  {"question": "Which customer is Crux Foods' largest customer?", "tickers": ["CRUX"], "years": [2024]},
+  {"question": "What risk do weight loss drugs pose to Crux Foods?", "tickers": ["CRUX"], "years": [2024]},
+  {"question": "Who is the CEO of Bolt Grid Storage?", "tickers": ["BOLT"], "years": [2024]}
+]
