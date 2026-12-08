@@ -28,10 +28,11 @@ requires = ["setuptools>=75"]
 build-backend = "setuptools.build_meta"
 
 [tool.setuptools.packages.find]
-include = ["filings*", "ingest*"]
+include = ["filings*", "ingest*", "eval*"]
 
 [tool.setuptools.package-data]
 filings = ["*.sql", "*.txt"]
+eval = ["fixture/*"]
 
 [tool.ruff]
 line-length = 100
@@ -42,7 +43,7 @@ extend-exclude = ["data360"]
 select = ["E", "F", "I", "UP", "B", "SIM"]
 
 [tool.pyright]
-include = ["filings", "ingest", "tests"]
+include = ["filings", "ingest", "eval", "tests"]
 exclude = ["data360", "**/__pycache__"]
 pythonVersion = "3.13"
 typeCheckingMode = "standard"

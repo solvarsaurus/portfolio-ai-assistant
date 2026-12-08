@@ -1,0 +1,32 @@
+[
+  {
+    "ticker": "ACME", "company": "Acme Rockets Inc.", "fiscal_year": 2023,
+    "url": "https://example.com/acme-2023.htm",
+    "text": "Item 1. Business\nAcme Rockets builds small launch vehicles for satellite operators. The company had 1,200 employees at year end. Most launches take place from the coastal pad in Texas.\nItem 1A. Risk Factors\nA launch failure could destroy a customer payload and harm our reputation. We depend on a single supplier for carbon fiber tanks. Changes in export rules could delay foreign contracts.\nItem 7. Management's Discussion and Analysis\nTotal revenue was $410 million, up 12% from the prior year. Launch services made up most of revenue. Operating loss narrowed to $35 million.\nItem 8. Financial Statements and Supplementary Data\nThe consolidated balance sheet shows cash of $220 million. Long-term debt was $150 million at year end."
+  },
+  {
+    "ticker": "ACME", "company": "Acme Rockets Inc.", "fiscal_year": 2024,
+    "url": "https://example.com/acme-2024.htm",
+    "text": "Item 1. Business\nAcme Rockets builds small launch vehicles and now sells satellite buses. The company had 1,450 employees at year end. A second launch pad opened in Florida.\nItem 1A. Risk Factors\nA launch failure could destroy a customer payload and harm our reputation. We now buy carbon fiber tanks from two suppliers. Interest rate increases raise the cost of our debt.\nItem 7. Management's Discussion and Analysis\nTotal revenue was $520 million, up 27% from the prior year. Satellite bus sales grew fast. The company reached its first operating profit of $8 million.\nItem 8. Financial Statements and Supplementary Data\nThe consolidated balance sheet shows cash of $180 million. Long-term debt was $140 million at year end."
+  },
+  {
+    "ticker": "BOLT", "company": "Bolt Grid Storage Corp.", "fiscal_year": 2023,
+    "url": "https://example.com/bolt-2023.htm",
+    "text": "Item 1. Business\nBolt Grid Storage sells battery systems to electric utilities. The company runs three factories in Nevada. Customers sign long service contracts for each system.\nItem 1A. Risk Factors\nLithium prices are volatile and can squeeze our margins. A fire at a customer site could lead to large claims. Tax credit rules may change.\nItem 7. Management's Discussion and Analysis\nTotal revenue was $900 million, up 40% from the prior year. Gross margin was 18%. Backlog reached $2.1 billion of signed orders.\nItem 8. Financial Statements and Supplementary Data\nThe consolidated balance sheet shows cash of $600 million. Inventory rose to $310 million."
+  },
+  {
+    "ticker": "BOLT", "company": "Bolt Grid Storage Corp.", "fiscal_year": 2024,
+    "url": "https://example.com/bolt-2024.htm",
+    "text": "Item 1. Business\nBolt Grid Storage sells battery systems to electric utilities and data centers. The company runs four factories in Nevada and Ohio. Customers sign long service contracts for each system.\nItem 1A. Risk Factors\nLithium prices are volatile and can squeeze our margins. Data center demand may slow if cloud spending falls. Tax credit rules may change.\nItem 7. Management's Discussion and Analysis\nTotal revenue was $1.3 billion, up 44% from the prior year. Gross margin improved to 22%. Backlog reached $3.4 billion of signed orders.\nItem 8. Financial Statements and Supplementary Data\nThe consolidated balance sheet shows cash of $750 million. Inventory fell to $280 million."
+  },
+  {
+    "ticker": "CRUX", "company": "Crux Foods Co.", "fiscal_year": 2023,
+    "url": "https://example.com/crux-2023.htm",
+    "text": "Item 1. Business\nCrux Foods makes frozen meals sold in grocery stores. The brand portfolio has nine brands. MegaMart is the largest customer at 21% of sales.\nItem 1A. Risk Factors\nA product recall could hurt sales and trust. Higher wheat and dairy costs may lower margins. Retailers may push their own store brands.\nItem 7. Management's Discussion and Analysis\nNet sales were $3.2 billion, flat from the prior year. Price increases offset lower volume. Advertising spend rose to $140 million.\nItem 8. Financial Statements and Supplementary Data\nThe consolidated balance sheet shows cash of $95 million. The company paid dividends of $1.10 per share."
+  },
+  {
+    "ticker": "CRUX", "company": "Crux Foods Co.", "fiscal_year": 2024,
+    "url": "https://example.com/crux-2024.htm",
+    "text": "Item 1. Business\nCrux Foods makes frozen meals and snacks sold in grocery stores. The brand portfolio has eleven brands after two acquisitions. MegaMart is the largest customer at 23% of sales.\nItem 1A. Risk Factors\nA product recall could hurt sales and trust. Weight loss drugs may reduce snack demand. Retailers may push their own store brands.\nItem 7. Management's Discussion and Analysis\nNet sales were $3.5 billion, up 9% from the prior year. The acquisitions added $240 million of sales. Advertising spend rose to $160 million.\nItem 8. Financial Statements and Supplementary Data\nThe consolidated balance sheet shows cash of $70 million. The company paid dividends of $1.16 per share."
+  }
+]
