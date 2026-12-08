@@ -37,14 +37,13 @@ eval = ["fixture/*"]
 [tool.ruff]
 line-length = 100
 target-version = "py313"
-extend-exclude = ["data360"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B", "SIM"]
 
 [tool.pyright]
 include = ["filings", "ingest", "eval", "tests"]
-exclude = ["data360", "**/__pycache__"]
+exclude = ["**/__pycache__"]
 pythonVersion = "3.13"
 typeCheckingMode = "standard"
 
