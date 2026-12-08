@@ -1,0 +1,13 @@
+.env
+__pycache__/
+*.egg-info/
+build/
+dist/
+.venv/
+.pytest_cache/
+.ruff_cache/
+*.dump
+*.dump.sha256
+node_modules/
+.next/
+out/

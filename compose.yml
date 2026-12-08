@@ -1,0 +1,24 @@
+name: p1
+
+# Local development and test database. Bound to 127.0.0.1 only.
+services:
+  db:
+    image: pgvector/pgvector:0.8.0-pg17
+    command: ["postgres", "-c", "shared_buffers=32MB"]
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+      POSTGRES_DB: filings
+    ports:
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d filings"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+    restart: unless-stopped
+
+volumes:
+  pgdata:
