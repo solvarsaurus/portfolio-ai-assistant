@@ -1,0 +1,97 @@
+/*
+ * Shared design tokens for the portfolio UIs.
+ * Direction: "engineering notebook" - warm paper, ink text, one teal accent,
+ * monospace for machine data (ids, citations, latency, badges).
+ * System font stacks only: no font download.
+ * Every text colour below is >= 6:1 on --color-bg and --color-surface (WCAG AA is 4.5:1).
+ * Control borders are >= 3.9:1 (WCAG non-text minimum is 3:1).
+ */
+
+:root {
+  color-scheme: light dark;
+
+  /* Colour: light (default) */
+  --color-bg: #f6f5f1;
+  --color-surface: #fdfcfa;
+  --color-text: #1b1d1f;
+  --color-muted: #54585d;
+  --color-accent: #0a6660;
+  --color-on-accent: #fdfcfa;
+  --color-divider: #dedbd3; /* decorative only, never the sole boundary of a control */
+  --color-border: #7d7a73; /* inputs, buttons */
+  --color-info: #0a6660;
+  --color-warn: #8a4a00;
+  --color-error: #a3261b;
+  --color-ok: #2b6630;
+  --color-tint: rgba(10, 102, 96, 0.08); /* background of badges and banners */
+
+  /* Type: system stacks */
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", "Cascadia Mono", "Roboto Mono", Menlo, Consolas, monospace;
+
+  /* Type scale: base 16 px, ratio 1.2. Line heights and tracking from real font metrics. */
+  --text-xs-size: 14px;
+  --text-xs-lh: 20px;
+  --text-xs-tracking: 0.0108em;
+  --text-base-size: 16px;
+  --text-base-lh: 24px;
+  --text-base-tracking: 0.0106em;
+  --text-lg-size: 19px;
+  --text-lg-lh: 28px;
+  --text-lg-tracking: 0.0106em;
+  --text-xl-size: 23px;
+  --text-xl-lh: 32px;
+  --text-xl-tracking: 0.0106em;
+  --text-2xl-size: 28px;
+  --text-2xl-lh: 36px;
+  --text-2xl-tracking: 0.0089em;
+  --text-3xl-size: 33px;
+  --text-3xl-lh: 40px;
+  --text-3xl-tracking: 0.0068em;
+
+  /* Spacing: 8 px grid (4 px only inside components) */
+  --space-half: 4px;
+  --space-1: 8px;
+  --space-2: 16px;
+  --space-3: 24px;
+  --space-4: 32px;
+  --space-6: 48px;
+  --space-8: 64px;
+
+  /* Shape and size */
+  --radius: 4px; /* one radius everywhere: sharp, document-like */
+  --control-height: 44px; /* minimum touch target */
+  --measure: 72ch; /* max line length of reading text */
+  --page-max: 1120px;
+
+  /* Focus and motion */
+  --focus-ring: 0 0 0 2px var(--color-bg), 0 0 0 4px var(--color-accent);
+  --ease-out: cubic-bezier(0.2, 0, 0, 1);
+  --duration-fast: 120ms;
+  --duration-base: 200ms;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-bg: #121416;
+    --color-surface: #1b1e21;
+    --color-text: #e8e6e1;
+    --color-muted: #a4a8ae;
+    --color-accent: #5cc8be;
+    --color-on-accent: #121416;
+    --color-divider: rgba(255, 255, 255, 0.12);
+    --color-border: #7b8087;
+    --color-info: #5cc8be;
+    --color-warn: #f0b45c;
+    --color-error: #f2867a;
+    --color-ok: #8fd18f;
+    --color-tint: rgba(92, 200, 190, 0.1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-fast: 0ms;
+    --duration-base: 0ms;
+  }
+}
