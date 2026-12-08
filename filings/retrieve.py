@@ -71,10 +71,15 @@ def _vector(conn: Connection, q_vec: list[float], filters: Filters, k: int) -> l
 
 
 def _fts(conn: Connection, q_text: str, filters: Filters, k: int) -> list[tuple]:
+    # Any word matches (OR): a real question has words the passage lacks. Rank by the
+    # all-words score first (0 unless every word is present; rewards words close
+    # together), then by the any-word score. Stop words drop out -> empty query.
     where, params = _where(filters)
     return conn.execute(
-        "SELECT id, ts_rank_cd(tsv, q) AS r FROM chunks, websearch_to_tsquery('english', %s) q"
-        " WHERE tsv @@ q" + where + " ORDER BY r DESC, id LIMIT %s",
+        "SELECT id, ts_rank_cd(tsv, s.o) AS r FROM chunks,"
+        " (SELECT a, replace(a::text, '&', '|')::tsquery AS o"
+        "  FROM plainto_tsquery('english', %s) a) s"
+        " WHERE tsv @@ s.o" + where + " ORDER BY ts_rank_cd(tsv, s.a) DESC, r DESC, id LIMIT %s",
         [q_text, *params, k],
     ).fetchall()
 

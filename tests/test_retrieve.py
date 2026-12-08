@@ -91,6 +91,24 @@ def test_fts_mode_ranks_exact_phrase_first(db: ConnectionPool) -> None:
     assert [h.chunk_id for h in hits] == [ids[1], ids[0]]
 
 
+def test_fts_matches_any_word_of_question(db: ConnectionPool) -> None:
+    # A real question has words the passage lacks ("how", "issues", "affect").
+    rng = random.Random(5)
+    with db.connection() as conn:
+        ids = insert(
+            conn,
+            [
+                ("AAPL", 2024, "Revenue grew in services.", unit(rng)),
+                ("AAPL", 2024, "A supply chain disruption could hurt our margins.", unit(rng)),
+                ("AAPL", 2024, "Our margins were stable.", unit(rng)),
+            ],
+        )
+        hits = retrieve(
+            conn, "How did supply chain issues affect margins?", unit(rng), Filters(), mode="fts"
+        )
+    assert [h.chunk_id for h in hits] == [ids[1], ids[2]]
+
+
 def test_filters_apply_to_fts(db: ConnectionPool) -> None:
     rng = random.Random(2)
     with db.connection() as conn:
