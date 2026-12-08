@@ -1,10 +1,14 @@
+import io
+import json
+from collections.abc import Callable
+
 import httpx
 import pytest
 from fastapi.testclient import TestClient
 from psycopg_pool import ConnectionPool
 
 from filings.answer import NOT_FOUND, Citation, cache_key, prompt_version
-from filings.api import Deps, create_app
+from filings.api import Deps, create_app, log_json
 from filings.cache import cache_put
 from filings.llm import BudgetExhausted, Invalid, LLMResult, Ok, ScriptedLLM, Upstream429
 from filings.llm import UpstreamError as LLMUpstreamError
@@ -54,6 +58,7 @@ def client_for(
     embedder=fake_embedder,
     peer: str = "testclient",
     trusted: frozenset[str] = frozenset({"127.0.0.1"}),
+    log: Callable[[dict], None] = lambda record: None,
 ) -> tuple[TestClient, ScriptedLLM]:
     llm = ScriptedLLM(list(responses))
     deps = Deps(
@@ -63,6 +68,7 @@ def client_for(
         model_id=MODEL,
         trusted_proxies=trusted,
         now=lambda: 1000.0,
+        log=log,
     )
     return TestClient(create_app(deps), client=(peer, 50000)), llm
 
@@ -293,3 +299,49 @@ def test_no_hits_returns_not_found_without_llm_call(index: ConnectionPool) -> No
     assert response.json()["status"] == "not_found"
     assert response.json()["answer"] == NOT_FOUND
     assert llm.calls == []
+
+
+def test_ask_logs_one_json_record_without_the_question(index: ConnectionPool) -> None:
+    records: list[dict] = []
+    client, _ = client_for(index, [answered()], log=records.append)
+    response = client.post("/v1/ask", json={"question": "What are the risks?"})
+    (record,) = records
+    assert record["event"] == "ask"
+    assert record["request_id"] == response.headers["X-Request-Id"]
+    assert record["http_status"] == 200
+    assert record["status"] == "answered"
+    assert record["cached"] is False
+    assert record["tokens"] == 4000
+    assert set(record["stages_ms"]) == {"cache", "embed", "search", "llm"}
+    assert all(isinstance(ms, int) and ms >= 0 for ms in record["stages_ms"].values())
+    assert record["latency_ms"] >= 0
+    assert "risks" not in json.dumps(record).lower()
+
+
+def test_cache_hit_logs_no_tokens(index: ConnectionPool) -> None:
+    records: list[dict] = []
+    client, _ = client_for(index, [answered()], log=records.append)
+    client.post("/v1/ask", json={"question": "What are the risks?"})
+    client.post("/v1/ask", json={"question": "What are the risks?"})
+    hit = records[1]
+    assert hit["cached"] is True
+    assert hit["tokens"] == 0
+    assert set(hit["stages_ms"]) == {"cache"}
+    assert hit["request_id"] != records[0]["request_id"]
+
+
+def test_refusals_are_logged(index: ConnectionPool) -> None:
+    records: list[dict] = []
+    client, _ = client_for(index, [], log=records.append)
+    for _ in range(6):
+        client.post("/v1/ask", json={"question": "hi", "tickers": ["SECRETWORD"]})
+    assert [r["http_status"] for r in records] == [422] * 5 + [429]
+    assert all(r["tokens"] == 0 and r["stages_ms"] == {} for r in records)
+    assert "secretword" not in json.dumps(records).lower()
+
+
+def test_log_json_writes_one_line() -> None:
+    out = io.StringIO()
+    log_json({"event": "ask", "http_status": 200}, out)
+    assert out.getvalue().endswith("\n")
+    assert json.loads(out.getvalue()) == {"event": "ask", "http_status": 200}

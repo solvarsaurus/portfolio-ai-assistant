@@ -1,10 +1,13 @@
 """HTTP API: POST /v1/ask, GET /v1/companies, GET /healthz."""
 
 import json
+import sys
 import time
-from collections.abc import Callable
+import uuid
+from collections.abc import Callable, Iterator
+from contextlib import contextmanager
 from dataclasses import asdict, dataclass
-from typing import Annotated, Literal
+from typing import Annotated, Literal, TextIO
 
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
@@ -39,6 +42,21 @@ BUDGET_KEY = "p1"
 MAX_OUT = 1000
 
 
+def log_json(record: dict, out: TextIO = sys.stdout) -> None:
+    """One JSON line per ask. Never the question, the filters or the client IP."""
+    out.write(json.dumps(record) + "\n")
+    out.flush()
+
+
+@contextmanager
+def _timed(record: dict, stage: str) -> Iterator[None]:
+    started = time.perf_counter()
+    try:
+        yield
+    finally:
+        record["stages_ms"][stage] = round((time.perf_counter() - started) * 1000)
+
+
 @dataclass(frozen=True)
 class Deps:
     pool: ConnectionPool
@@ -47,6 +65,7 @@ class Deps:
     model_id: str
     trusted_proxies: frozenset[str]
     now: Callable[[], float] = time.monotonic
+    log: Callable[[dict], None] = log_json
 
 
 Year = Annotated[int, Field(ge=2023, le=2025)]
@@ -111,9 +130,9 @@ def create_app(deps: Deps) -> FastAPI:
         out = AskResponse(**body, cached=cached, latency_ms=latency_ms)
         return JSONResponse(out.model_dump(mode="json"))
 
-    def answer(req: AskRequest, started: float) -> JSONResponse:
+    def answer(req: AskRequest, started: float, record: dict) -> JSONResponse:
         filters = Filters(tuple(req.tickers), tuple(req.years))
-        with deps.pool.connection() as conn:
+        with _timed(record, "cache"), deps.pool.connection() as conn:
             index_version = _index_version(conn)
             if index_version is None:
                 return JSONResponse({"status": "index_unavailable"}, status_code=503)
@@ -123,21 +142,26 @@ def create_app(deps: Deps) -> FastAPI:
             key = cache_key(req.question, filters, index_version, version, deps.model_id)
             cached = cache_get(conn, key)
         if cached is not None:
+            record["cached"] = True
             return reply(cached, started, cached=True)
 
         try:
-            q_vec = embed_query(deps.embedder, req.question)
+            with _timed(record, "embed"):
+                q_vec = embed_query(deps.embedder, req.question)
         except Exception:
             return JSONResponse({"status": "embedder_unavailable"}, status_code=503)
-        with deps.pool.connection() as conn:
+        with _timed(record, "search"), deps.pool.connection() as conn:
             hits = fill_context(retrieve(conn, req.question, q_vec, filters, mode="hybrid"))
 
         # No DB connection is held during the LLM call.
         if hits:
             messages = build_messages(req.question, hits)
-            result = deps.llm.complete(messages, ANSWER_SCHEMA, BUDGET_KEY, MAX_OUT)
+            with _timed(record, "llm"):
+                result = deps.llm.complete(messages, ANSWER_SCHEMA, BUDGET_KEY, MAX_OUT)
         else:  # nothing to cite: do not spend budget
             result = Ok(data={"answer": NOT_FOUND, "cited_ids": []}, tokens=0)
+        if isinstance(result, Ok):
+            record["tokens"] = result.tokens
         match result:
             case BudgetExhausted() | Upstream429():
                 with deps.pool.connection() as conn:
@@ -161,9 +185,7 @@ def create_app(deps: Deps) -> FastAPI:
                     cache_put(conn, key, index_version, req.question, q_vec, verdict, body)
                 return reply(body, started)
 
-    @app.post("/v1/ask", response_model=AskResponse)
-    async def ask(request: Request) -> JSONResponse:
-        started = time.perf_counter()
+    async def handle(request: Request, started: float, record: dict) -> JSONResponse:
         refusal = guard(request, bucket, deps.trusted_proxies)  # before the body is read
         if refusal is not None:
             return refusal
@@ -171,7 +193,21 @@ def create_app(deps: Deps) -> FastAPI:
             req = AskRequest.model_validate_json(await request.body())
         except ValidationError as exc:
             return JSONResponse({"detail": json.loads(exc.json(include_url=False))}, 422)
-        return await run_in_threadpool(answer, req, started)
+        return await run_in_threadpool(answer, req, started, record)
+
+    @app.post("/v1/ask", response_model=AskResponse)
+    async def ask(request: Request) -> JSONResponse:
+        started = time.perf_counter()
+        request_id = uuid.uuid4().hex[:16]
+        record: dict = {"event": "ask", "request_id": request_id, "cached": False, "tokens": 0}
+        record["stages_ms"] = {}  # filled by _timed: cache, embed, search, llm
+        response = await handle(request, started, record)
+        response.headers["X-Request-Id"] = request_id
+        record["http_status"] = response.status_code
+        record["status"] = json.loads(bytes(response.body)).get("status")
+        record["latency_ms"] = round((time.perf_counter() - started) * 1000)
+        deps.log(record)
+        return response
 
     @app.get("/v1/companies")
     def companies() -> list[dict]:
