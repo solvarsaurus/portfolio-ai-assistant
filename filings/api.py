@@ -16,6 +16,7 @@ from starlette.responses import JSONResponse
 
 from filings.answer import (
     ANSWER_SCHEMA,
+    NOT_FOUND,
     Citation,
     build_citations,
     build_messages,
@@ -132,8 +133,11 @@ def create_app(deps: Deps) -> FastAPI:
             hits = fill_context(retrieve(conn, req.question, q_vec, filters, mode="hybrid"))
 
         # No DB connection is held during the LLM call.
-        messages = build_messages(req.question, hits)
-        result = deps.llm.complete(messages, ANSWER_SCHEMA, BUDGET_KEY, MAX_OUT)
+        if hits:
+            messages = build_messages(req.question, hits)
+            result = deps.llm.complete(messages, ANSWER_SCHEMA, BUDGET_KEY, MAX_OUT)
+        else:  # nothing to cite: do not spend budget
+            result = Ok(data={"answer": NOT_FOUND, "cited_ids": []}, tokens=0)
         match result:
             case BudgetExhausted() | Upstream429():
                 with deps.pool.connection() as conn:

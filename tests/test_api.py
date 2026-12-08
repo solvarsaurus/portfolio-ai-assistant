@@ -283,3 +283,13 @@ def test_companies_and_healthz(index: ConnectionPool) -> None:
         {"ticker": "AAPL", "name": "Apple Inc.", "years": [2023, 2024]},
         {"ticker": "MSFT", "name": "Microsoft Corp.", "years": [2024]},
     ]
+
+
+def test_no_hits_returns_not_found_without_llm_call(index: ConnectionPool) -> None:
+    client, llm = client_for(index, [answered()])
+    body = {"question": "What did the stock do?", "tickers": ["MSFT"], "years": [2025]}
+    response = client.post("/v1/ask", json=body)
+    assert response.status_code == 200
+    assert response.json()["status"] == "not_found"
+    assert response.json()["answer"] == NOT_FOUND
+    assert llm.calls == []
