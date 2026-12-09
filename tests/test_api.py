@@ -183,6 +183,16 @@ def test_cors_only_github_io(index: ConnectionPool) -> None:
     assert good.headers["access-control-allow-origin"] == "https://solvarsaurus.github.io"
 
 
+def test_browser_can_read_retry_after(index: ConnectionPool) -> None:
+    client, _ = client_for(index, [])
+    origin = {"Origin": "https://solvarsaurus.github.io"}
+    for _ in range(5):
+        client.post("/v1/ask", json={"question": "hi"}, headers=origin)
+    response = client.post("/v1/ask", json={"question": "hi"}, headers=origin)
+    assert response.status_code == 429
+    assert "retry-after" in response.headers["access-control-expose-headers"].lower()
+
+
 def test_cache_hit_no_llm_call(index: ConnectionPool) -> None:
     client, llm = client_for(index, [answered()])
     first = client.post("/v1/ask", json={"question": "What are the risks?"})

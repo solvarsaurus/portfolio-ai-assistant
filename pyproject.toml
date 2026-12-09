@@ -42,7 +42,7 @@ target-version = "py313"
 select = ["E", "F", "I", "UP", "B", "SIM"]
 
 [tool.pyright]
-include = ["filings", "ingest", "eval", "tests"]
+include = ["filings", "ingest", "eval", "scripts", "tests"]
 exclude = ["**/__pycache__"]
 pythonVersion = "3.13"
 typeCheckingMode = "standard"
