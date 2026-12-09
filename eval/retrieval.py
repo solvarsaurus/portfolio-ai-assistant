@@ -16,6 +16,7 @@ import httpx
 import psycopg
 
 from eval.golden import load_golden, summarize
+from filings.db import SCHEMA
 from filings.embed import Embedder, embed_query, llama_embedder
 from filings.retrieve import Filters, retrieve, vector_literal
 from ingest.chunk import Chunk, chunk
@@ -53,6 +54,7 @@ def fixture_chunks(size: int = 60, overlap: int = 8) -> list[tuple[dict, Chunk]]
 def load_fixture(conn: psycopg.Connection, size: int = 60, overlap: int = 8) -> None:
     """Load the fixture into a TEMP `chunks` table. It shadows the real table for this session
     only, so the real index is never touched."""
+    conn.execute(SCHEMA.read_text())  # type: ignore[arg-type]  # LIKE needs public.chunks
     conn.execute("CREATE TEMP TABLE chunks (LIKE public.chunks INCLUDING ALL EXCLUDING DEFAULTS)")
     pairs = fixture_chunks(size, overlap)
     vectors = hash_embedder([c.text for _, c in pairs])
